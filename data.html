@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f3f6fb" />
+    <title>بيانات الطلب</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="data-page">
+    <header class="topbar">
+      <div class="topbar-actions">
+        <button class="lang-button" type="button" aria-label="تغيير اللغة"><span class="globe" aria-hidden="true">◎</span><strong>FR</strong></button>
+        <a class="back-button" href="contact.html" aria-label="رجوع"><span aria-hidden="true">›</span></a>
+      </div>
+      <a class="brand" href="index.html"><span>بيانات الطلب</span></a>
+    </header>
+
+    <main class="page">
+      <img class="hero-image" src="mybiat-jackpot-prize.webp" alt="صندوق الجوائز" />
+      <form class="data-form" id="data-form" novalidate>
+        <h1>أكمل بياناتك</h1>
+        <p class="subtitle">من فضلك أدخل بياناتك لإتمام الطلب</p>
+
+        <label for="full-name">الاسم الكامل</label>
+        <div class="field">
+          <span class="field-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0" /></svg>
+          </span>
+          <input id="full-name" name="fullName" type="text" autocomplete="name" placeholder="مثال: محمد أمين" required />
+        </div>
+
+        <label for="phone">رقم الهاتف</label>
+        <div class="field phone-field">
+          <span class="field-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 15h4" /></svg>
+          </span>
+          <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="05 00 00 00 00" maxlength="10" required />
+        </div>
+
+        <p class="form-status" id="form-status" role="alert"></p>
+        <button class="next-button" type="submit">التالي</button>
+      </form>
+    </main>
+
+    <div class="account-modal" id="account-modal" aria-hidden="true">
+      <div class="modal-backdrop"></div>
+      <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="account-question">
+        <h2 id="account-question">هل لديك حساب في بنك MyBIAT ؟ <span class="bank-icon" aria-hidden="true">▥</span></h2>
+        <div class="account-options">
+          <button type="button" data-answer="no">لا</button>
+          <button type="button" data-answer="yes">نعم</button>
+        </div>
+        <button class="submit-request" id="submit-request" type="button">تأكيد الطلب</button>
+      </section>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

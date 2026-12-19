@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#071d33" />
+    <title>جوائز MyBIAT المالية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="landing-page">
+    <header class="landing-topbar">
+      <a class="landing-brand" href="index.html" aria-label="الصفحة الرئيسية">
+        <img src="timeprize-logo.png" alt="شعار MyBIAT" />
+        <span>MyBIAT</span>
+      </a>
+      <div class="landing-header-actions">
+        <a class="admin-link" href="admin.html">لوحة الأدمن</a>
+        <a class="share-link" href="contact.html">شارك الآن</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">سحب جوائز استثنائية</span>
+          <h1>جوائز مالية قيّمة<br /><strong>بانتظارك اليوم</strong></h1>
+          <p>سجّل الآن وأدخل السحب على جوائز نقدية مقدمة من MyBIAT.</p>
+          <a class="share-button" href="contact.html">شارك الآن <span aria-hidden="true">←</span></a>
+        </div>
+        <div class="hero-image-wrap">
+          <img src="mybiat-jackpot-prize.webp" alt="صندوق الجوائز" />
+        </div>
+      </section>
+
+      <section class="prizes">
+        <div class="section-heading">
+          <span>الجوائز الكبرى</span>
+          <h2>فرصة رابحة لكل مشارك</h2>
+        </div>
+        <div class="prize-grid">
+          <article class="prize-card">
+            <a class="prize-link" href="contact.html?prize=jackpot" aria-label="المشاركة في الجائزة الأولى">
+              <img src="mybiat-jackpot-prize.webp" alt="الجائزة الكبرى" />
+              <div class="prize-card-copy">
+                <span>الجائزة الأولى</span>
+                <h3>فوز استثنائي</h3>
+                <strong class="card-share-button">شارك الآن</strong>
+              </div>
+            </a>
+          </article>
+          <article class="prize-card">
+            <a class="prize-link" href="contact.html?prize=financial" aria-label="المشاركة في الجوائز المالية">
+              <img src="mybiat-financial-prizes.webp" alt="جوائز مالية" />
+              <div class="prize-card-copy">
+                <span>جوائز متعددة</span>
+                <h3>مبالغ مالية قيّمة</h3>
+                <strong class="card-share-button">شارك الآن</strong>
+              </div>
+            </a>
+          </article>
+          <article class="prize-card">
+            <a class="prize-link" href="contact.html?prize=cash" aria-label="المشاركة في الجائزة النقدية">
+              <img src="mybiat-cash-prize.webp" alt="الجائزة النقدية" />
+              <div class="prize-card-copy">
+                <span>فرصة إضافية</span>
+                <h3>جائزة نقدية</h3>
+                <strong class="card-share-button">شارك الآن</strong>
+              </div>
+            </a>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="landing-footer">
+      <img src="timeprize-logo.png" alt="" />
+      <p>© <span id="year"></span> MyBIAT - جميع الحقوق محفوظة</p>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>

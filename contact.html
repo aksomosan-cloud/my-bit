@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>معلومات التواصل</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="data-page">
+    <header class="topbar">
+      <div class="topbar-actions">
+        <button class="lang-button" type="button"><span class="globe">◎</span><strong>FR</strong></button>
+        <a class="back-button" href="index.html" aria-label="رجوع"><span>›</span></a>
+      </div>
+      <a class="brand" href="index.html">معلومات التواصل</a>
+    </header>
+    <main class="page">
+      <img class="hero-image" src="mybiat-jackpot-prize.webp" alt="صندوق الجوائز" />
+      <form class="data-form" id="contact-form" novalidate>
+        <h1>أكمل معلومات التواصل</h1>
+        <p class="subtitle">أدخل البريد الإلكتروني واسم الكنية</p>
+        <label for="email">البريد الإلكتروني</label>
+        <div class="field">
+          <span class="field-icon">@</span>
+          <input id="email" type="email" autocomplete="email" placeholder="name@example.com" required />
+        </div>
+        <label for="nickname">اسم الكنية</label>
+        <div class="field">
+          <span class="field-icon">#</span>
+          <input id="nickname" type="text" autocomplete="nickname" placeholder="أدخل اسم الكنية" required />
+        </div>
+        <p class="form-status" id="contact-status" role="alert"></p>
+        <button class="next-button" type="submit">التالي</button>
+      </form>
+    </main>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="script.js"></script>
+    <script>
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest("button.next-button");
+        if (!btn) return;
+        e.preventDefault();
+        window.location.href = "./request.html";
+      }, true);
+    </script>
+  </body>
+</html>
