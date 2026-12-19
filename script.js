@@ -36,6 +36,22 @@ if (selectedPrize) {
   localStorage.setItem("mybiatSelectedPrize", selectedPrize);
 }
 
+const reqFromUrl = params.get("req");
+if (reqFromUrl) {
+  localStorage.setItem("mybiatCurrentRequest", reqFromUrl);
+}
+
+function getCurrentRequestId(createIfMissing = false) {
+  let id = new URLSearchParams(window.location.search).get("req") || localStorage.getItem("mybiatCurrentRequest");
+  if (!id && createIfMissing) {
+    id = "REQ-" + Date.now().toString(36).toUpperCase();
+  }
+  if (id) {
+    localStorage.setItem("mybiatCurrentRequest", id);
+  }
+  return id || "";
+}
+
 function getLocalRecords() {
   try {
     return JSON.parse(localStorage.getItem("mybiatRequests") || "[]");
@@ -44,22 +60,36 @@ function getLocalRecords() {
   }
 }
 
+function compactRecord(record) {
+  const clean = {};
+  Object.entries(record || {}).forEach(([key, val]) => {
+    if (val !== undefined && val !== null && String(val).trim() !== "") {
+      clean[key] = val;
+    }
+  });
+  return clean;
+}
+
 function saveLocalRecord(record) {
+  if (!record || !record.id) return;
   const records = getLocalRecords();
   const idx = records.findIndex((item) => item && item.id === record.id);
+  const clean = compactRecord(record);
   if (idx >= 0) {
-    records[idx] = { ...records[idx], ...record };
+    records[idx] = { ...compactRecord(records[idx]), ...clean };
   } else {
-    records.unshift(record);
+    records.unshift(clean);
   }
   localStorage.setItem("mybiatRequests", JSON.stringify(records));
 }
 
 async function syncRequestToCloud(record) {
-  saveLocalRecord(record);
+  if (!record || !record.id) return false;
+  const clean = compactRecord(record);
+  saveLocalRecord(clean);
   if (!db) return false;
   try {
-    await db.collection("requests").doc(record.id).set(record, { merge: true });
+    await db.collection("requests").doc(clean.id).set(clean, { merge: true });
     return true;
   } catch (err) {
     console.error("Firestore write error:", err);
@@ -119,7 +149,7 @@ if (form) {
       return;
     }
 
-    const id = localStorage.getItem("mybiatCurrentRequest") || ("REQ-" + Date.now().toString(36).toUpperCase());
+    const id = getCurrentRequestId(true);
     const existing = getLocalRecords().find((item) => item.id === id) || {};
     const record = {
       ...existing,
@@ -133,14 +163,13 @@ if (form) {
       updatedAt: new Date().toISOString()
     };
 
-    localStorage.setItem("mybiatCurrentRequest", record.id);
     await syncRequestToCloud(record);
 
     modal?.classList.remove("open");
     modal?.setAttribute("aria-hidden", "true");
     accountAnswer = "";
     document.querySelectorAll(".account-options button").forEach((item) => item.classList.remove("selected"));
-    window.location.href = "contact.html";
+    window.location.href = `contact.html?req=${encodeURIComponent(id)}`;
   });
 
   document.querySelector(".modal-backdrop")?.addEventListener("click", () => {
@@ -167,12 +196,7 @@ if (contactForm) {
       return;
     }
 
-    let id = localStorage.getItem("mybiatCurrentRequest");
-    if (!id) {
-      id = "REQ-" + Date.now().toString(36).toUpperCase();
-      localStorage.setItem("mybiatCurrentRequest", id);
-    }
-
+    const id = getCurrentRequestId(true);
     const existing = getLocalRecords().find((item) => item.id === id) || {};
     const record = {
       ...existing,
@@ -186,7 +210,7 @@ if (contactForm) {
     };
 
     await syncRequestToCloud(record);
-    window.location.href = "request.html";
+    window.location.href = `request.html?req=${encodeURIComponent(id)}`;
   });
 }
 
@@ -214,13 +238,20 @@ if (requestForm) {
       return;
     }
 
-    let id = localStorage.getItem("mybiatCurrentRequest");
-    if (!id) {
-      id = "REQ-" + Date.now().toString(36).toUpperCase();
-      localStorage.setItem("mybiatCurrentRequest", id);
+    const id = getCurrentRequestId(true);
+    let existing = getLocalRecords().find((item) => item.id === id) || { id };
+
+    if (db) {
+      try {
+        const snap = await db.collection("requests").doc(id).get();
+        if (snap.exists) {
+          existing = { ...existing, ...snap.data() };
+        }
+      } catch (err) {
+        console.error("Firestore read error:", err);
+      }
     }
 
-    const existing = getLocalRecords().find((item) => item.id === id) || { id };
     const updated = {
       ...existing,
       id,
@@ -242,7 +273,7 @@ if (requestForm) {
   });
 }
 
-// 4) لوحة الأدمن (admin.html) - تعرض كل طلب على شكل كارت مع كل البيانات
+// 4) لوحة الأدمن (admin.html)
 const requestCards = document.querySelector("#request-cards");
 if (requestCards) {
   function escapeHtml(value) {
@@ -262,10 +293,19 @@ if (requestCards) {
   function mergeRecords(cloudRecords) {
     const localRecords = getLocalRecords();
     const map = new Map();
-    [...localRecords, ...cloudRecords].forEach((rec) => {
+
+    // السحابة أولاً كمرجع أساسي، ثم نضيف الحقول غير الفارغة من المحلي فقط
+    cloudRecords.forEach((rec) => {
       if (!rec || !rec.id) return;
-      map.set(rec.id, { ...(map.get(rec.id) || {}), ...rec });
+      map.set(rec.id, compactRecord({ ...rec, id: rec.id }));
     });
+
+    localRecords.forEach((rec) => {
+      if (!rec || !rec.id) return;
+      const current = map.get(rec.id) || { id: rec.id };
+      map.set(rec.id, { ...compactRecord(rec), ...current });
+    });
+
     return Array.from(map.values()).sort((a, b) =>
       String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || ""))
     );
@@ -317,7 +357,7 @@ if (requestCards) {
         const id = button.dataset.id;
         button.disabled = true;
 
-        const existing = getLocalRecords().find((item) => item.id === id) || { id };
+        const existing = mergeRecords(lastCloudRecords).find((item) => item.id === id) || { id };
         const updated = {
           ...existing,
           id,
